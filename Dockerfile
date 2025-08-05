@@ -7,14 +7,23 @@ WORKDIR /app
 # Copier les fichiers de dépendances
 COPY package.json ./
 
-# Installer les dépendances avec Yarn
-RUN yarn install
+# Installer toutes les dépendances (incluant les devDependencies nécessaires au build)
+RUN yarn install --production=false
 
 # Copier le code source
 COPY . .
 
+# Vérifier que les fichiers sont bien copiés
+RUN ls -la
+
+# Vérifier que TypeScript est installé
+RUN yarn tsc --version
+
 # Construire l'application pour la production
 RUN yarn build
+
+# Vérifier que le build a créé le dossier dist
+RUN ls -la dist/
 
 # Étape 2: Serveur Nginx pour servir les fichiers statiques
 FROM nginx:alpine
